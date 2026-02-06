@@ -1,0 +1,157 @@
+@using NetBoxDashboard.Models
+@{
+    ViewData["Title"] = "Dashboard";
+    var devices = ViewBag.Devices as List<Device> ?? new List<Device>();
+    var racks = ViewBag.Racks as List<Rack> ?? new List<Rack>();
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>NetBox Dashboard</h1>
+        <p class="text-muted">Overview of devices and racks from NetBox</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Devices</h6>
+                        <h2 class="card-title mb-0">@ViewBag.DeviceCount</h2>
+                    </div>
+                    <div class="display-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M2.5 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2h-11zm0 1h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm3.5 3a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zm0 2a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zm0 2a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5z"/>
+                        </svg>
+                    </div>
+                </div>
+                <a asp-controller="Devices" asp-action="Index" class="btn btn-light btn-sm mt-3">View All Devices</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Racks</h6>
+                        <h2 class="card-title mb-0">@ViewBag.RackCount</h2>
+                    </div>
+                    <div class="display-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M0 1.5A1.5 1.5 0 0 1 1.5 0h13A1.5 1.5 0 0 1 16 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13zM1.5 1a.5.5 0 0 0-.5.5V4h6V1H1.5zM7 5H1v4h6V5zm0 5H1v4.5a.5.5 0 0 0 .5.5H7v-5zm1 0v5h6.5a.5.5 0 0 0 .5-.5V10H8zm0-1h7V5H8v4zm0-5h7V1.5a.5.5 0 0 0-.5-.5H8v3z"/>
+                        </svg>
+                    </div>
+                </div>
+                <a asp-controller="Racks" asp-action="Index" class="btn btn-light btn-sm mt-3">View All Racks</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Devices</h5>
+            </div>
+            <div class="card-body">
+                @if (devices.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var device in devices)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Devices" asp-action="Details" asp-route-id="@device.Id">
+                                                @(device.Name ?? device.Display ?? "N/A")
+                                            </a>
+                                        </td>
+                                        <td>@(device.DeviceType?.Display ?? "N/A")</td>
+                                        <td>
+                                            <span class="badge @GetStatusBadgeClass(device.Status?.Value)">
+                                                @(device.Status?.Label ?? "Unknown")
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No devices found.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Racks</h5>
+            </div>
+            <div class="card-body">
+                @if (racks.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Site</th>
+                                    <th>Height</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rack in racks)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-controller="Racks" asp-action="Details" asp-route-id="@rack.Id">
+                                                @(rack.Name ?? rack.Display ?? "N/A")
+                                            </a>
+                                        </td>
+                                        <td>@(rack.Site?.Display ?? "N/A")</td>
+                                        <td>@rack.UHeight U</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No racks found.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "active" => "bg-success",
+            "planned" => "bg-info",
+            "staged" => "bg-warning",
+            "failed" => "bg-danger",
+            "offline" => "bg-secondary",
+            "decommissioning" => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+}

@@ -1,0 +1,143 @@
+@model NetBoxDashboard.Models.Rack
+@{
+    ViewData["Title"] = Model.Name ?? "Rack Details";
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Racks" asp-action="Index">Racks</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(Model.Name ?? "Details")</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>@(Model.Name ?? Model.Display ?? "Rack Details")</h1>
+    <span class="badge @GetStatusBadgeClass(Model.Status?.Value) fs-6">
+        @(Model.Status?.Label ?? "Unknown")
+    </span>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Rack Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 35%">ID</th>
+                            <td>@Model.Id</td>
+                        </tr>
+                        <tr>
+                            <th>Name</th>
+                            <td>@(Model.Name ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Facility ID</th>
+                            <td>@(string.IsNullOrEmpty(Model.FacilityId) ? "N/A" : Model.FacilityId)</td>
+                        </tr>
+                        <tr>
+                            <th>Height</th>
+                            <td>@Model.UHeight U</td>
+                        </tr>
+                        <tr>
+                            <th>Descending Units</th>
+                            <td>@(Model.DescUnits ? "Yes" : "No")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Location</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 35%">Site</th>
+                            <td>@(Model.Site?.Display ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Location</th>
+                            <td>@(Model.Location?.Display ?? "N/A")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Usage</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 35%">Device Count</th>
+                            <td>@Model.DeviceCount</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        @if (!string.IsNullOrEmpty(Model.Comments))
+        {
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Comments</h5>
+                </div>
+                <div class="card-body">
+                    <p>@Model.Comments</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Rack Visualization</h5>
+    </div>
+    <div class="card-body">
+        <div class="rack-visual border rounded p-3" style="max-width: 200px; background-color: #f8f9fa;">
+            @for (int i = Model.UHeight; i >= 1; i--)
+            {
+                <div class="rack-unit d-flex align-items-center border-bottom" style="height: 24px;">
+                    <span class="text-muted small" style="width: 30px;">@i</span>
+                    <div class="flex-grow-1 bg-light border-start" style="height: 100%;"></div>
+                </div>
+            }
+        </div>
+        <p class="text-muted mt-2 small">Simplified rack elevation view (@Model.UHeight U)</p>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">Back to Racks</a>
+
+@functions {
+    string GetStatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "active" => "bg-success",
+            "reserved" => "bg-info",
+            "planned" => "bg-warning",
+            "deprecated" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}

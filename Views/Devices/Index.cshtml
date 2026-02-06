@@ -1,0 +1,80 @@
+@model List<NetBoxDashboard.Models.Device>
+@{
+    ViewData["Title"] = "Devices";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Devices</h1>
+        <p class="text-muted">All devices from NetBox (@Model.Count total)</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-striped table-hover" id="devicesTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Device Type</th>
+                            <th>Site</th>
+                            <th>Rack</th>
+                            <th>Status</th>
+                            <th>Primary IP</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var device in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@(device.Name ?? device.Display ?? "N/A")</strong>
+                                </td>
+                                <td>@(device.DeviceType?.Display ?? "N/A")</td>
+                                <td>@(device.Site?.Display ?? "N/A")</td>
+                                <td>@(device.Rack?.Display ?? "N/A")</td>
+                                <td>
+                                    <span class="badge @GetStatusBadgeClass(device.Status?.Value)">
+                                        @(device.Status?.Label ?? "Unknown")
+                                    </span>
+                                </td>
+                                <td>@(device.PrimaryIp?.Address ?? "N/A")</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@device.Id" class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                No devices found. Make sure the NetBox API is accessible and contains device data.
+            </div>
+        }
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "active" => "bg-success",
+            "planned" => "bg-info",
+            "staged" => "bg-warning",
+            "failed" => "bg-danger",
+            "offline" => "bg-secondary",
+            "decommissioning" => "bg-warning",
+            _ => "bg-secondary"
+        };
+    }
+}
